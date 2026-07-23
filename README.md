@@ -38,9 +38,13 @@ mdpreview path/to/project
 
 # Preview a single file
 mdpreview README.md
+
+# Use a specific port
+mdpreview --port 8080
+mdpreview -p 8080 path/to/project
 ```
 
-The server starts on port 3000 (falls back to 3001–3009 if busy) and opens your default browser automatically.
+By default the server starts on port 3000 (falls back to 3001–3009 if busy). With `--port` / `-p`, it binds that exact port and exits with an error if the port is unavailable. The browser opens automatically on startup.
 
 ## Keyboard / UI
 

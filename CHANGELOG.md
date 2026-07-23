@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Relative images in markdown (e.g. `![demo](assets/demo.gif)`) are now served and rendered correctly inside the previewer
+- Custom port via `--port` / `-p` — pin an exact listen port; fails clearly if that port is busy (default auto-select 3000–3009 unchanged)
 
 ## [1.0.0] - 2026-06-21
 

@@ -45,7 +45,10 @@ async fn main() {
 
     let (reload_tx, _) = broadcast::channel::<String>(64);
 
-    let (listener, port) = find_port(3000, 3009);
+    let (listener, port) = match args.port {
+        Some(port) => bind_port(port),
+        None => find_port(3000, 3009),
+    };
     let url = format!("http://localhost:{port}");
 
     eprintln!("  mdpreview  {url}");
@@ -78,6 +81,16 @@ async fn main() {
     }
 
     eprintln!("Stopped.");
+}
+
+fn bind_port(port: u16) -> (TcpListener, u16) {
+    match TcpListener::bind(format!("127.0.0.1:{port}")) {
+        Ok(listener) => (listener, port),
+        Err(e) => {
+            eprintln!("Error: could not bind to port {port}: {e}");
+            std::process::exit(1);
+        }
+    }
 }
 
 fn find_port(start: u16, end: u16) -> (TcpListener, u16) {

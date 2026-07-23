@@ -44,4 +44,4 @@
 
 ### Server & CLI
 - Sidebar auto-refresh — detect newly added or deleted `.md` files and update the sidebar without restarting (file watcher already runs)
-- Custom port flag (`--port`) — let the user pin a specific port instead of auto-selecting
+- [x] Custom port flag (`--port` / `-p`) — pin a specific port; fail if busy (see `.specs/features/custom-port/`)
