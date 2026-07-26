@@ -104,6 +104,18 @@
     }
   };
 
+  // ── Line numbers ─────────────────────────────────────────────────────────────
+
+  function currentLineNumbers() {
+    return document.documentElement.dataset.lineNumbers || 'on';
+  }
+
+  window.toggleLineNumbers = function () {
+    var next = currentLineNumbers() === 'on' ? 'off' : 'on';
+    document.documentElement.dataset.lineNumbers = next;
+    localStorage.setItem('mdpreview-line-numbers', next);
+  };
+
   // ── Live reload ──────────────────────────────────────────────────────────────
 
   function connect() {

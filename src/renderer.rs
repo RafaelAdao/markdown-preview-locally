@@ -108,8 +108,11 @@ fn preprocess_mermaid(markdown: &str) -> String {
 
 /// Wraps the syntect adapter and injects a `<span class="code-lang-label">`
 /// between the `<pre>` and `<code>` tags so CSS can display the language name.
+/// Also wraps each highlighted line in `<span class="code-line">` for CSS line
+/// numbers (rendered via counter() pseudo-element, excluded from clipboard).
 struct LanguageLabelAdapter<'a> {
     inner: &'a dyn SyntaxHighlighterAdapter,
+    theme: Theme,
 }
 
 impl SyntaxHighlighterAdapter for LanguageLabelAdapter<'_> {
@@ -129,7 +132,27 @@ impl SyntaxHighlighterAdapter for LanguageLabelAdapter<'_> {
     }
 
     fn write_highlighted(&self, output: &mut dyn Write, lang: Option<&str>, code: &str) -> std::io::Result<()> {
-        self.inner.write_highlighted(output, lang, code)
+        let ss = ss();
+        let ts = ts();
+        let syntect_theme = &ts.themes[self.theme.syntect_name()];
+        let syntax = lang
+            .and_then(|l| ss.find_syntax_by_token(l))
+            .unwrap_or_else(|| ss.find_syntax_plain_text());
+        let mut hl = HighlightLines::new(syntax, syntect_theme);
+        for line in LinesWithEndings::from(code) {
+            let line_html = match hl.highlight_line(line, ss) {
+                Ok(ranges) => match styled_line_to_highlighted_html(&ranges, IncludeBackground::No) {
+                    Ok(h) => h,
+                    Err(_) => html_escape(line),
+                },
+                Err(_) => html_escape(line),
+            };
+            // Strip the trailing newline that LinesWithEndings includes; the
+            // newline between </span> tags is what creates the visual line break.
+            let trimmed = line_html.trim_end_matches('\n');
+            write!(output, "<span class=\"code-line\">{trimmed}</span>")?;
+        }
+        Ok(())
     }
 }
 
@@ -140,7 +163,7 @@ pub fn render_to_html(markdown: &str, theme: Theme) -> String {
     let syntect = SyntectAdapterBuilder::new()
         .theme(theme.syntect_name())
         .build();
-    let adapter = LanguageLabelAdapter { inner: &syntect };
+    let adapter = LanguageLabelAdapter { inner: &syntect, theme };
 
     let mut plugins = Plugins::default();
     plugins.render.codefence_syntax_highlighter = Some(&adapter);
@@ -239,13 +262,15 @@ fn highlight_code(code: &str, ext: &str, theme: Theme) -> String {
     let mut out = String::from("<pre class=\"code-block\"><code>");
 
     for line in LinesWithEndings::from(code) {
-        match hl.highlight_line(line, ss) {
+        let line_html = match hl.highlight_line(line, ss) {
             Ok(ranges) => match styled_line_to_highlighted_html(&ranges, IncludeBackground::No) {
-                Ok(html) => out.push_str(&html),
-                Err(_) => out.push_str(&html_escape(line)),
+                Ok(h) => h,
+                Err(_) => html_escape(line),
             },
-            Err(_) => out.push_str(&html_escape(line)),
-        }
+            Err(_) => html_escape(line),
+        };
+        let trimmed = line_html.trim_end_matches('\n');
+        out.push_str(&format!("<span class=\"code-line\">{trimmed}</span>"));
     }
 
     out.push_str("</code></pre>");
@@ -335,6 +360,21 @@ mod tests {
         let html = render_to_html("```rust\nfn f() {}\n```", Theme::Light);
         assert!(html.contains(r#"class="code-lang-label""#));
         assert!(html.contains(">rust<"));
+    }
+
+    #[test]
+    fn code_block_wraps_lines_for_line_numbers() {
+        let html = render_to_html("```rust\nfn a() {}\nfn b() {}\n```", Theme::Light);
+        assert!(html.contains(r#"class="code-line""#), "each line should be wrapped in .code-line");
+        let count = html.matches("code-line").count();
+        assert_eq!(count, 2, "two lines → two .code-line spans");
+    }
+
+    #[test]
+    fn highlight_code_wraps_lines_for_line_numbers() {
+        let html = highlight_code("line one\nline two\nline three\n", "txt", Theme::Light);
+        assert!(html.contains(r#"class="code-line""#));
+        assert_eq!(html.matches("code-line").count(), 3);
     }
 
     #[test]

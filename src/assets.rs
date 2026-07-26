@@ -18,6 +18,7 @@ pub fn full_page(title: &str, sidebar_html: &str, content_html: &str, current_pa
 <style id="css-dark"  media="not all">{GITHUB_CSS_DARK}</style>
 <!-- Activate the right stylesheet immediately (before first paint) -->
 <script>!function(){{var d=document.documentElement.dataset.theme==="dark";document.getElementById("css-light").media=d?"not all":"all";document.getElementById("css-dark").media=d?"all":"not all";}}();</script>
+<script>!function(){{var ln=localStorage.getItem("mdpreview-line-numbers")||"on";document.documentElement.dataset.lineNumbers=ln;}}();</script>
 <style>
 *,*::before,*::after{{box-sizing:border-box}}
 html,body{{height:100%;margin:0}}
@@ -79,18 +80,21 @@ body{{
   font-size:11px;font-weight:600;color:var(--color-text-muted);
   text-transform:uppercase;letter-spacing:.06em;
 }}
-#theme-btn{{
+#sidebar-actions{{display:flex;gap:2px;align-items:center}}
+#theme-btn,#ln-btn{{
   background:none;border:none;padding:4px 6px;border-radius:6px;
   cursor:pointer;color:var(--color-icon);line-height:0;
-  transition:background .1s,color .1s;
+  transition:background .1s,color .1s,opacity .1s;
 }}
-#theme-btn:hover{{background:var(--bg-sidebar-hover);color:var(--color-text)}}
-#theme-btn svg{{display:block;width:15px;height:15px;fill:currentColor}}
+#theme-btn:hover,#ln-btn:hover{{background:var(--bg-sidebar-hover);color:var(--color-text)}}
+#theme-btn svg,#ln-btn svg{{display:block;width:15px;height:15px;fill:currentColor}}
 /* Show the right icon per theme */
 [data-theme="light"] #icon-moon{{display:block}}
 [data-theme="light"] #icon-sun{{display:none}}
 [data-theme="dark"]  #icon-sun{{display:block}}
 [data-theme="dark"]  #icon-moon{{display:none}}
+/* Dim line-numbers button when off */
+[data-line-numbers="off"] #ln-btn{{opacity:.35}}
 
 /* ── File tree ───────────────────────────────────────────────────────────────── */
 .tree{{list-style:none;margin:0;padding:4px 0 16px}}
@@ -157,6 +161,20 @@ pre{{position:relative}}
   user-select:none;pointer-events:none;
 }}
 
+/* ── Line numbers ────────────────────────────────────────────────────────────── */
+pre code{{counter-reset:ln}}
+.code-line{{display:block}}
+.code-line::before{{
+  counter-increment:ln;
+  content:counter(ln);
+  display:inline-block;min-width:2.5em;padding-right:1.2em;
+  text-align:right;
+  color:var(--color-text-muted);opacity:.5;
+  user-select:none;pointer-events:none;
+  font-size:inherit;font-family:inherit;
+}}
+[data-line-numbers="off"] .code-line::before{{display:none}}
+
 /* ── Copy button ─────────────────────────────────────────────────────────────── */
 .copy-btn{{
   position:absolute;top:8px;right:8px;
@@ -191,12 +209,17 @@ pre.mermaid{{background:transparent!important;border:none!important;padding:0!im
 <nav id="sidebar">
   <div id="sidebar-header">
     <span>Explorer</span>
-    <button id="theme-btn" onclick="toggleTheme()" title="Toggle light / dark theme" aria-label="Toggle theme">
-      <!-- Moon: shown in light mode (click → switch to dark) -->
-      <svg id="icon-moon" viewBox="0 0 16 16"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7 7 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.749.749 0 0 1 .175-.786zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.5 5.5 0 1 0 7.678-7.678z"/></svg>
-      <!-- Sun: shown in dark mode (click → switch to light) -->
-      <svg id="icon-sun"  viewBox="0 0 16 16"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1a5 5 0 1 0 0-10A5 5 0 0 0 8 13zm-.75-9.25a.75.75 0 0 1 1.5 0v1.5a.75.75 0 0 1-1.5 0v-1.5zm0 9a.75.75 0 0 1 1.5 0v1.5a.75.75 0 0 1-1.5 0v-1.5zM2.166 3.227a.75.75 0 0 1 1.06 0l1.061 1.06a.75.75 0 0 1-1.06 1.061L2.165 4.288a.75.75 0 0 1 0-1.061zm8.508 8.507a.75.75 0 0 1 1.06 0l1.061 1.061a.75.75 0 0 1-1.06 1.06l-1.061-1.06a.75.75 0 0 1 0-1.061zM.75 7.25a.75.75 0 0 1 0 1.5H-.75a.75.75 0 0 1 0-1.5H.75zm14 0a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1 0-1.5h1.5zM3.227 13.834a.75.75 0 0 1 0-1.06l1.06-1.061a.75.75 0 0 1 1.061 1.06l-1.06 1.061a.75.75 0 0 1-1.061 0zm8.507-8.507a.75.75 0 0 1 0-1.061l1.06-1.06a.75.75 0 1 1 1.061 1.06l-1.06 1.061a.75.75 0 0 1-1.061 0z"/></svg>
-    </button>
+    <div id="sidebar-actions">
+      <button id="ln-btn" onclick="toggleLineNumbers()" title="Toggle line numbers" aria-label="Toggle line numbers">
+        <svg viewBox="0 0 16 16"><path d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm-3 1V3.5h-.5v-.4h.9V5zm-.5 4h.9v.4h-.5v.4h.5v.4h-.9v-.4h.5v-.4h-.5zm0 4h.9V14h-.5v-1.2h-.4z"/></svg>
+      </button>
+      <button id="theme-btn" onclick="toggleTheme()" title="Toggle light / dark theme" aria-label="Toggle theme">
+        <!-- Moon: shown in light mode (click → switch to dark) -->
+        <svg id="icon-moon" viewBox="0 0 16 16"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7 7 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.749.749 0 0 1 .175-.786zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.5 5.5 0 1 0 7.678-7.678z"/></svg>
+        <!-- Sun: shown in dark mode (click → switch to light) -->
+        <svg id="icon-sun"  viewBox="0 0 16 16"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 1a5 5 0 1 0 0-10A5 5 0 0 0 8 13zm-.75-9.25a.75.75 0 0 1 1.5 0v1.5a.75.75 0 0 1-1.5 0v-1.5zm0 9a.75.75 0 0 1 1.5 0v1.5a.75.75 0 0 1-1.5 0v-1.5zM2.166 3.227a.75.75 0 0 1 1.06 0l1.061 1.06a.75.75 0 0 1-1.06 1.061L2.165 4.288a.75.75 0 0 1 0-1.061zm8.508 8.507a.75.75 0 0 1 1.06 0l1.061 1.061a.75.75 0 0 1-1.06 1.06l-1.061-1.06a.75.75 0 0 1 0-1.061zM.75 7.25a.75.75 0 0 1 0 1.5H-.75a.75.75 0 0 1 0-1.5H.75zm14 0a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1 0-1.5h1.5zM3.227 13.834a.75.75 0 0 1 0-1.06l1.06-1.061a.75.75 0 0 1 1.061 1.06l-1.06 1.061a.75.75 0 0 1-1.061 0zm8.507-8.507a.75.75 0 0 1 0-1.061l1.06-1.06a.75.75 0 1 1 1.061 1.06l-1.06 1.061a.75.75 0 0 1-1.061 0z"/></svg>
+      </button>
+    </div>
   </div>
   {sidebar_html}
 </nav>
