@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-07-26
+
 ### Added
 
 - Relative images in markdown (e.g. `![demo](assets/demo.gif)`) are now served and rendered correctly inside the previewer
 - Custom port via `--port` / `-p` — pin an exact listen port; fails clearly if that port is busy (default auto-select 3000–3009 unchanged)
+- Line numbers on all fenced code blocks and source file views, with a sidebar toggle to show/hide them (preference saved across sessions)
 
 ## [1.0.0] - 2026-06-21
 
@@ -42,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-file mode — `mdpreview README.md` previews a single file directly
 - Zero-config operation — `mdpreview` with no arguments previews the current directory
 
-[Unreleased]: https://github.com/RafaelAdao/markdown-preview-locally/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/RafaelAdao/markdown-preview-locally/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/RafaelAdao/markdown-preview-locally/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/RafaelAdao/markdown-preview-locally/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/RafaelAdao/markdown-preview-locally/releases/tag/v0.1.0
