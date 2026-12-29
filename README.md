@@ -33,6 +33,45 @@ cd markdown-preview-locally
 cargo install --path .
 ```
 
+## Install with an AI assistant
+
+Copy one of the prompts below into an AI coding assistant (Claude Code, Cursor, etc.) running on the machine where you want to install. The assistant runs the steps and reports what it did.
+
+### Only the CLI (`mdpreview`)
+
+```text
+Install the mdpreview CLI on this machine from https://github.com/RafaelAdao/markdown-preview-locally.
+
+1. Check that `cargo` (Rust 1.70+) and `git` are available. If not, stop and tell me how to install them; do not install toolchains without asking.
+2. Clone the repository into a temporary directory, not into my current project.
+3. Run `cargo install --path .` from that clone.
+4. Check it works: `mdpreview --help`, then `cargo test` in the clone.
+5. Do not commit, push, or change any files in my projects. Report the installed binary path and the test result.
+```
+
+### Only the browser extension
+
+```text
+Build the mdpreview browser extension (Chrome, and Firefox as a temporary add-on) from https://github.com/RafaelAdao/markdown-preview-locally.
+
+1. Check that `cargo` and `node` (18+) are available, and that the `wasm32-unknown-unknown` Rust target is installed (`rustup target add wasm32-unknown-unknown` if missing). If something is missing, stop and tell me; do not install without asking.
+2. Clone the repository into a temporary directory.
+3. In `extension/`, run `node build.mjs`. This builds `extension/dist/chrome` and `extension/dist/firefox`. It downloads Mermaid once from cdn.jsdelivr.net.
+4. Run `node --test test/render.test.mjs` in `extension/`. It must pass.
+5. Tell me how to load it:
+   - Chrome: `chrome://extensions` → Developer mode → Load unpacked → `extension/dist/chrome`. For local `.md` files, also turn on "Allow access to file URLs" in the extension's details.
+   - Firefox: `about:debugging` → This Firefox → Load Temporary Add-on → `extension/dist/firefox/manifest.json`. Remote `.md` files work; local files are not verified there.
+6. Do not commit, push, or change any files in my projects. Report the build output paths and the test result.
+```
+
+### Both (CLI and extension)
+
+```text
+Install the mdpreview CLI and build the browser extension from https://github.com/RafaelAdao/markdown-preview-locally.
+
+Do the steps of both "Only the CLI" and "Only the browser extension" above, in one clone in a temporary directory. Do not commit, push, or change any files in my projects. Report: the installed `mdpreview` path, the extension build paths, and the results of `cargo test` and `node --test test/render.test.mjs`.
+```
+
 ## Usage
 
 ```sh
