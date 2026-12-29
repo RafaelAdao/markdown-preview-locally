@@ -21,6 +21,8 @@ See [CHANGELOG.md](CHANGELOG.md) for release history · [ROADMAP](.specs/project
 
 `extension/` has a Chrome and Firefox extension that renders `.md` files opened in the browser with this same renderer (compiled to WebAssembly). Remote `.md` files work in both; local files need "Allow access to file URLs" turned on. See [extension/README.md](extension/README.md).
 
+![Browser extension rendering a .md file](extension/docs/screenshots/chrome-light.png)
+
 ## Install
 
 Requires [Rust](https://www.rust-lang.org/tools/install) (1.70+).

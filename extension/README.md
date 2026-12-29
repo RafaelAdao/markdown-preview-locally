@@ -15,6 +15,29 @@ byte-identical HTML for the same input.
 | Chrome (MV3) | Working. Covered by the end-to-end test below. |
 | Firefox (MV3) | Working for `http(s)://` `.md` files. Local `file://` files need a manual step and are not verified. See [Firefox](#firefox). |
 
+## Evidence
+
+Chrome, rendering `test/fixtures/sample.md` (table, task list, highlighted code
+with line numbers, Mermaid diagram, relative image, and an XSS payload that is
+stripped):
+
+| Light | Dark |
+|---|---|
+| ![Chrome light](docs/screenshots/chrome-light.png) | ![Chrome dark](docs/screenshots/chrome-dark.png) |
+
+Test results at this commit:
+
+| Suite | Command | Result |
+|---|---|---|
+| Rust (CLI) | `cargo test` | 22 + 1 passed |
+| WASM renderer | `node --test test/render.test.mjs` | 5 passed |
+| Chrome end-to-end | `node test/e2e-chrome.mjs` | 9 passed |
+| Firefox end-to-end (http) | `node test/e2e-firefox.mjs` | 1 passed |
+
+Renderer parity: for `README.md`, `code-examples.md` and `docs/api.md` of
+`test-docs/`, the WASM output matches the CLI server's `/render` output byte for
+byte.
+
 ## Install (Chrome)
 
 ```sh
