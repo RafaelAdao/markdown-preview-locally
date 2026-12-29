@@ -25,6 +25,14 @@
 
 ---
 
+## v2 — Browser extension
+
+- [x] Chrome extension: `.md` files opened in the browser render with mdpreview's renderer (`extension/`)
+- [x] Firefox: remote `.md` files (`http(s)://`) render; the build is in `extension/dist/firefox`
+- [ ] Firefox: local `file://` `.md` files — enabling "Allow access to file URLs" by hand is untested (see `extension/README.md`)
+
+---
+
 ## v2 — Ideas (not committed)
 
 ### Navigation & UX

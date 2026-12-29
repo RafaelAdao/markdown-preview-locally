@@ -1,0 +1,25 @@
+[package]
+name = "mdpreview-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly build of mdpreview's GFM renderer, used by the browser extension"
+publish = false
+
+# Standalone crate: deliberately not a member of the root `mdpreview` workspace.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+# Same renderer as the CLI. Source is shared via #[path] in lib.rs, not copied.
+comrak = { version = "0.39", features = ["syntect"] }
+# Matches the features comrak enables for wasm32 (regex-fancy, no oniguruma C code).
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
