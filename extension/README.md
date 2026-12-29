@@ -13,7 +13,7 @@ byte-identical HTML for the same input.
 | Browser | Status |
 |---|---|
 | Chrome (MV3) | Working. Covered by the end-to-end test below. |
-| Firefox (MV3) | **TODO.** A build is produced, but the extension does not take over `.md` documents yet. See [Firefox](#firefox-todo). |
+| Firefox (MV3) | Working for `http(s)://` `.md` files. Local `file://` files need a manual step and are not verified. See [Firefox](#firefox). |
 
 ## Install (Chrome)
 
@@ -94,26 +94,46 @@ build.mjs           builds dist/chrome and dist/firefox
 test/               render.test.mjs (node), e2e-chrome.mjs (Playwright), fixtures/
 ```
 
-## Firefox (TODO)
+## Firefox
 
-Firefox is not finished. What was tested, with Firefox 161:
+Build: `node build.mjs` also writes `dist/firefox` (Manifest V3, `background.scripts`).
+Install as a temporary add-on: `about:debugging` → **This Firefox** → **Load Temporary Add-on…** → `dist/firefox/manifest.json`.
+Temporary add-ons are removed when Firefox restarts.
 
-- The extension installs as a temporary add-on over WebDriver BiDi
-  (`webExtension.install`).
-- Opening a `.md` over `http://` does not run the content script. Firefox
-  shows its own JSON-style view instead, so the document is not taken over.
-- Opening a `file://` `.md` does not run it either. The "allow file access" permission
-  was not granted in that run. The grant attempt (`ExtensionPermissions.add`
-  over Marionette, origin `file:///*`) ran into an error, so the result is
-  unconfirmed.
+| Case | Status |
+|---|---|
+| `http(s)://…/README.md`, including URLs with a query string | Works (`test/e2e-firefox.mjs`) |
+| `file:///…/README.md` | Not verified. See below. |
 
-Open items:
+**Local files.** Firefox only injects into `file://` pages once "Allow access
+to file URLs" is turned on for the extension (`about:addons` → the extension →
+Permissions). Firefox reports local `.md` files as `text/markdown`, which the
+content script accepts. In automated tests, granting the origin
+`file:///*` through `ExtensionPermissions` did not turn the toggle on: the
+policy's `fileSchemeAllowed` stayed `false`. Whether the toggle itself works
+was not confirmed, so check it by hand: enable the toggle, reload the file, and
+look for the toolbar.
 
-1. Confirm which content type Firefox assigns to `.md` (`text/markdown` vs
-   `text/plain`) and whether it displays or downloads it. The content script
-   only runs on plain-text documents.
-2. Get the file-access grant working for tests (Marionette, or a profile
-   preference).
-3. Run the same behaviour checks as the Chrome e2e suite.
-4. Replace the placeholder `browser_specific_settings.gecko.id`
+**Two Firefox specifics found while testing.**
+
+- The manifest needs `content_security_policy: { extension_pages: "…'wasm-unsafe-eval'…" }`.
+  Without it Firefox refuses `WebAssembly.instantiate`, and the page falls back to
+  showing the raw source with the message "call to WebAssembly.instantiate() blocked by CSP".
+  The string form of the key is rejected, so the object form is required.
+- Firefox allows only one WebDriver BiDi session at a time, so `test/e2e-firefox.mjs`
+  starts its own browser.
+
+**Running the Firefox test:**
+
+```sh
+FIREFOX_BIN=/path/to/firefox node test/e2e-firefox.mjs
+```
+
+**Open items:**
+
+1. Confirm the "Allow access to file URLs" toggle works by hand, or find the setting
+   the toggle writes so the test can cover `file://`.
+2. Run the rest of the Chrome e2e checks (theme, line numbers, relative links,
+   live reload, sanitisation) on Firefox.
+3. Replace the placeholder `browser_specific_settings.gecko.id`
    (`mdpreview@localhost`) before publishing on AMO.

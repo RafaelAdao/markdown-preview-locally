@@ -41,19 +41,19 @@ async function fetchMermaid() {
   return file;
 }
 
-// Chrome needs an explicit CSP to instantiate WebAssembly in its service worker.
-// Firefox allows it by default for extension scripts.
+// Both browsers need 'wasm-unsafe-eval' to instantiate the renderer. Without it,
+// Chrome's service worker and Firefox's event page refuse WebAssembly.instantiate.
+const WASM_CSP = "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'";
 const manifests = {
   chrome: {
     manifest_version: 3,
     background: { service_worker: 'background.js' },
-    content_security_policy: {
-      extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
-    },
+    content_security_policy: { extension_pages: WASM_CSP },
   },
   firefox: {
     manifest_version: 3,
     background: { scripts: ['background.js'] },
+    content_security_policy: { extension_pages: WASM_CSP },
     browser_specific_settings: {
       gecko: { id: 'mdpreview@localhost', strict_min_version: '128.0' },
     },

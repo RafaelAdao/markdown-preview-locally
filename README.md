@@ -19,7 +19,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history · [ROADMAP](.specs/project
 
 ## Browser extension
 
-`extension/` has a Chrome extension that renders `.md` files opened in the browser with this same renderer (compiled to WebAssembly). Chrome works; Firefox is not finished. See [extension/README.md](extension/README.md).
+`extension/` has a Chrome and Firefox extension that renders `.md` files opened in the browser with this same renderer (compiled to WebAssembly). Remote `.md` files work in both; local files need "Allow access to file URLs" turned on. See [extension/README.md](extension/README.md).
 
 ## Install
 
