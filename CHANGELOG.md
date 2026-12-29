@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
 ### Added
 
 - Browser extension (Chrome, Manifest V3) that renders `.md` files opened in the browser — local (`file://`) or remote (`http(s)://`) — with the same renderer, styling, toolbar, line numbers, copy buttons, Mermaid and live reload as `mdpreview`. The renderer is the CLI's own Rust code compiled to WebAssembly. See `extension/README.md`.
