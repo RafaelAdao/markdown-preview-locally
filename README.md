@@ -17,6 +17,10 @@ See [CHANGELOG.md](CHANGELOG.md) for release history · [ROADMAP](.specs/project
 - **Light / dark theme** — toggle with the moon/sun button; preference is saved across sessions
 - **Auto-open** — browser opens automatically on startup
 
+## Browser extension
+
+`extension/` has a Chrome extension that renders `.md` files opened in the browser with this same renderer (compiled to WebAssembly). Chrome works; Firefox is not finished. See [extension/README.md](extension/README.md).
+
 ## Install
 
 Requires [Rust](https://www.rust-lang.org/tools/install) (1.70+).

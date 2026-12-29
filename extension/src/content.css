@@ -1,0 +1,28 @@
+/* Page shell for the browser extension. The rest of the look (theme tokens,
+   code blocks, line numbers, copy button) comes from styles/viewer.css, which
+   is shared with the CLI server. */
+
+html,body{height:100%;margin:0}
+body{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);color:var(--color-text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+
+#mdp-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-shrink:0;padding:8px 12px 8px 16px;
+  border-bottom:1px solid var(--color-border);background:var(--bg-sidebar);
+}
+#mdp-title{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:13px;font-weight:600;color:var(--color-text);
+}
+#mdp-actions{display:flex;gap:2px;align-items:center;flex-shrink:0}
+
+#content{flex:1;min-height:0;overflow-y:auto;padding:32px 48px;background:var(--bg)}
+.markdown-body{max-width:860px;margin:0 auto}
+
+@media (max-width:700px){
+  #content{padding:20px 16px}
+}

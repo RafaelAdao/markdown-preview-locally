@@ -25,6 +25,13 @@
 
 ---
 
+## v2 — Browser extension
+
+- [x] Chrome extension: `.md` files opened in the browser render with mdpreview's renderer (`extension/`)
+- [ ] Firefox: build exists (`extension/dist/firefox`), but it is **not working yet**: the extension does not take over `.md` documents (see `extension/README.md`)
+
+---
+
 ## v2 — Ideas (not committed)
 
 ### Navigation & UX

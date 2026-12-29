@@ -1,0 +1,4 @@
+# Build outputs and caches for the browser extension
+dist/
+.cache/
+wasm/target/
